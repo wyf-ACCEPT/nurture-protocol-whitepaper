@@ -1,0 +1,1039 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=26mm,headheight=13pt,headsep=7mm,footskip=10mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{ragged2e}
+\usepackage{multicol}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+\definecolor{axisgreen}{RGB}{14,138,79}
+\definecolor{axistext}{RGB}{26,26,26}
+\definecolor{axisgray}{RGB}{107,107,107}
+\definecolor{axislight}{RGB}{238,248,243}
+\definecolor{axisline}{RGB}{178,203,189}
+\definecolor{codegray}{RGB}{247,247,247}
+
+\newcommand{\WhitepaperEyebrow}{A TECHNICAL WHITEPAPER}
+\newcommand{\WhitepaperTitle}{Nurture Protocol:\\A Verifiable Data Marketplace\\and Contribution Layer for Physical AI}
+\newcommand{\WhitepaperPDFTitle}{Nurture Protocol: A Verifiable Data Marketplace and Contribution Layer for Physical AI}
+\newcommand{\WhitepaperSubtitle}{Rights, Access, Attribution, and Revenue Settlement for Robot-Learning Data}
+\newcommand{\WhitepaperAuthor}{Nurture Protocol Team}
+\newcommand{\WhitepaperDate}{August 2026}
+\newcommand{\WhitepaperSite}{Technical Design Draft v0.3}
+\newcommand{\RunningTitle}{A Verifiable Data Marketplace for Physical AI}
+
+\color{axistext}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.24em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=0.24em,topsep=0.35em}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.5em}
+
+\titleformat{\section}{\normalfont\bfseries\fontsize{14.4}{17}\selectfont}{\thesection}{0.72em}{}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{12}{14.5}\selectfont}{\thesubsection}{0.72em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\fontsize{11}{13.5}\selectfont}{\thesubsubsection}{0.72em}{}
+\titlespacing*{\section}{0pt}{1.15em}{0.42em}
+\titlespacing*{\subsection}{0pt}{0.85em}{0.32em}
+\titlespacing*{\subsubsection}{0pt}{0.72em}{0.25em}
+\pretocmd{\section}{\Needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+
+\captionsetup{font=small,justification=justified,singlelinecheck=false,labelsep=period,labelfont={bf,color=axisgreen},skip=5pt}
+\hypersetup{colorlinks=true,linkcolor=axisgreen,citecolor=axisgreen,urlcolor=axisgreen,pdfauthor={\WhitepaperAuthor},pdftitle={\WhitepaperPDFTitle}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{axisgray}\fontsize{9}{11}\selectfont \WhitepaperAuthor}
+\fancyhead[R]{\color{axisgray}\fontsize{9}{11}\selectfont \RunningTitle}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\lstset{basicstyle=\ttfamily\fontsize{7.8}{9.35}\selectfont,backgroundcolor=\color{codegray},frame=single,rulecolor=\color{axisline},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=0.65em,belowskip=0.65em,xleftmargin=0.5em,xrightmargin=0.5em}
+
+\newenvironment{axisabstract}
+  {\par\vspace{1.45em}{\bfseries\fontsize{12}{14}\selectfont Abstract}\par\vspace{0.42em}\justifying}
+  {\par}
+
+\newcommand{\makeaxiscover}[2]{%
+  \thispagestyle{empty}
+  {\color{axisgreen}\bfseries\fontsize{9}{11}\selectfont\WhitepaperEyebrow}\par
+  \vspace{1.0em}\color{axisgreen}\rule{\textwidth}{0.7pt}\color{axistext}\par
+  \vspace{1.45em}
+  {\bfseries\fontsize{25}{25.2}\selectfont\WhitepaperTitle\par}
+  \vspace{0.68em}
+  {\color{axisgray}\fontsize{13.5}{16.5}\selectfont\WhitepaperSubtitle\par}
+  \vspace{1.55em}\color{axisgreen}\rule{\textwidth}{0.7pt}\color{axistext}\par
+  \vspace{0.7em}
+  {\fontsize{10.7}{13.2}\selectfont
+    \WhitepaperAuthor\quad\textperiodcentered\quad
+    \WhitepaperDate\quad\textperiodcentered\quad
+    {\color{axisgreen}\WhitepaperSite}\par}
+  \begin{axisabstract}#1\end{axisabstract}
+  \vspace{0.8em}
+  {\color{axisgray}\fontsize{9.8}{12.2}\selectfont #2\par}
+  \vspace{1.15em}\color{axisgreen}\rule{\textwidth}{0.7pt}\color{axistext}\par
+  \clearpage
+}
+
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\proposed}{\textit{proposed}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\tikzset{
+  box/.style={draw=axisline,rounded corners=2pt,thick,fill=white,align=center,minimum height=10mm,text width=31mm,inner sep=4pt},
+  greenbox/.style={box,draw=axisgreen,fill=axislight},
+  smallbox/.style={draw=axisline,rounded corners=2pt,fill=white,align=center,minimum height=8mm,text width=26mm,inner sep=3pt,font=\small},
+  layerbox/.style={draw=axisgreen,rounded corners=2pt,thick,fill=axislight,align=center,minimum height=13mm,text width=82mm,inner sep=4pt},
+  sidebox/.style={draw=axisline,rounded corners=2pt,fill=white,align=center,minimum height=11mm,text width=25mm,inner sep=3pt,font=\small},
+  flowbox/.style={draw=axisline,rounded corners=2pt,thick,fill=white,align=left,minimum height=13mm,text width=103mm,inner sep=5pt},
+  stagebadge/.style={circle,draw=axisgreen,fill=axisgreen,text=white,font=\bfseries\small,minimum size=7mm,inner sep=0pt},
+  arrow/.style={-{Latex[length=2mm]},thick,draw=axisgray},
+  greenarrow/.style={-{Latex[length=2mm]},thick,draw=axisgreen},
+  dashedarrow/.style={-{Latex[length=2mm]},thick,dashed,draw=axisgreen}
+}
+
+\begin{document}
+
+\makeaxiscover
+{Physical AI depends on large, diverse, and continuously improving datasets, yet the rights, access controls, contribution records, and payment flows around those datasets remain fragmented. This paper presents Nurture Protocol, a proposed data-market architecture that keeps datasets and heavy computation off-chain while recording rights, deterministic manifest and content commitments, entitlements, attribution roots, and settlement on an EVM-compatible layer two network. The design separates a Main Protocol for dataset registration, licensing, sales, auctions, access entitlements, and revenue accrual from a Crowdsourcing Protocol that records Arcade participation and exposes an event interface to an off-chain Batch Pipeline. The pipeline verifies committed work, scores labels, packages data, and anchors a deterministic Merkle root of stable contributor identities and quality weights when it registers the resulting dataset. Sale revenue, after a snapshotted protocol fee, accumulates per dataset; each contributor can claim a proportional historical share with a Merkle proof, without iterating over the contributor set or binding a changeable payout address into the root. The architecture supports non-transferable copy entitlements, forward-looking title- or lineage-scoped exclusive rights, fixed prices, and exclusive auctions. It does not claim to store large datasets on-chain, revoke bytes already delivered, detect every off-chain derivative, or eliminate the initial operator and gateway trust assumptions. Instead, it defines auditable commitments and a path from a permissioned launch toward challengeable attribution, stronger key custody, and a more open contributor network.}
+{This document describes a proposed protocol architecture. Deployment networks, legal license terms, challenge parameters, contributor-weight policy, and production security controls remain subject to implementation review and approval.}
+
+\section{Introduction}
+
+\subsection{The data bottleneck in Physical AI}
+
+Physical AI systems learn from interaction data: sensor streams, demonstrations, task outcomes, corrections, labels, and annotations that connect perception to action. The economic value of this data is not determined by size alone. It depends on task relevance, coverage, provenance, quality, permitted use, and whether a buyer can obtain the access rights needed to train or evaluate a model.
+
+These properties make robot-learning data difficult to coordinate. The payloads are too large and sensitive for direct on-chain storage. Quality assessment requires domain-specific computation that changes as models and evaluation methods improve. A single commercial dataset may also embody work from several classes of contributor: the organization that captured raw sensor data, the operators who produced demonstrations, and a crowd that verified or annotated individual samples.
+
+A conventional file marketplace can sell access, but it does not by itself establish a durable relationship among the data identity, the permitted license, the contributor set, and the revenue generated over time. Conversely, a purely on-chain design cannot economically store or process the underlying data. Nurture Protocol is designed around this separation: \term{data and heavy computation remain off-chain; rights, commitments, and settlement are recorded on-chain}.
+
+\subsection{The coordination problem}
+
+The protocol addresses five linked problems:
+\begin{itemize}
+  \item \term{Data identity.} Buyers and contributors need a stable identifier bound to a content commitment and a declared policy.
+  \item \term{Access rights.} Public samples should remain open, while full encrypted payloads should be delivered only to entitled addresses.
+  \item \term{Market formation.} Contributors need fixed-price and auction mechanisms for non-exclusive and exclusive offerings.
+  \item \term{Attribution at scale.} A dataset may have thousands of sub-contributors whose weights cannot be iterated on every sale.
+  \item \term{Revenue settlement.} Contributor rewards should be tied to actual demand and sale proceeds rather than an unbounded emissions schedule.
+\end{itemize}
+
+\subsection{Contributions of this design}
+
+This paper specifies a \proposed\ architecture with the following contributions:
+\begin{enumerate}
+  \item A \term{Data Title} model that binds a canonical manifest, logical content root, encrypted artifact hash, sale policy, rights state, lineage, and attribution commitment.
+  \item Two decoupled protocols connected by an event-driven, off-chain Batch Pipeline rather than synchronous cross-contract calls.
+  \item A deterministic Merkle attribution model that fixes unique contributor identities and weights at dataset registration while allowing payout-address rotation.
+  \item A cumulative revenue settlement equation that gives late claimants their full historical share without per-sale iteration.
+  \item Explicit semantics for copy licenses, forward-looking exclusive rights, and the limit that already delivered bytes cannot be revoked.
+  \item A staged trust-minimization path for attribution challenges, key custody, contributor admission, and operator decentralization.
+\end{enumerate}
+
+\section{Design Goals and Non-Goals}
+
+\subsection{Design goals}
+
+\begin{table}[htbp]
+\caption{Primary design goals and the corresponding architectural choice.}
+\label{tab:goals}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}X@{}}
+\toprule
+\textbf{Goal} & \textbf{Architectural choice} \\
+\midrule
+Keep settlement auditable & Record dataset commitments, entitlements, state transitions, and payments on-chain. \\
+Keep costs bounded & Store payloads and contributor leaves off-chain; anchor only hashes, roots, totals, and state. \\
+Support large contributor sets & Use cumulative revenue plus Merkle-proof pull claims rather than push payments. \\
+Evolve quality methods & Compute novelty, consensus, honeypot scores, and contributor weights in a replaceable off-chain pipeline. \\
+Preserve market price discovery & Use contributor-set fixed prices or buyer auctions; do not set sale value with an on-chain quality algorithm. \\
+Enable a pragmatic launch & Start with an allowlisted primary contributor and operator, while preserving interfaces that can open later. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Explicit non-goals}
+
+The v1 architecture does not attempt to:
+\begin{itemize}
+  \item place raw sensor data, media, or model-ready datasets directly on-chain;
+  \item run quality scoring, novelty analysis, or machine-learning workloads inside smart contracts;
+  \item make downloaded bytes revocable after they have been delivered to a legitimate buyer;
+  \item guarantee that an on-chain entitlement alone establishes copyright or intellectual-property ownership;
+  \item remove all operator trust before launch; or
+  \item subsidize contributors through protocol inflation independent of data demand.
+\end{itemize}
+
+These boundaries are part of the security model. They prevent a technical entitlement record from being presented as stronger than the underlying data-delivery and legal systems can support.
+
+\Needspace{0.64\textheight}
+\section{System Overview}
+
+\subsection{Participants and trust domains}
+
+\begin{table}[H]
+\caption{Protocol participants and principal responsibilities.}
+\label{tab:actors}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}X@{}}
+\toprule
+\textbf{Participant} & \textbf{Responsibility} \\
+\midrule
+Primary contributor & Supplies raw or processed data, declares sale policy, and registers or authorizes registration of datasets. Nurture is the initial primary contributor in the proposed launch configuration. \\
+Crowd contributor & Performs Arcade labeling or verification work and becomes a sub-contributor when the packaged dataset commits a weight for that stable contributor identity. \\
+Institutional buyer & Purchases a copy license or exclusive right and authenticates to obtain the encrypted payload under that entitlement. \\
+Protocol operator & Opens and closes crowdsourcing epochs, relays gasless submissions, packages results, and submits anchored commitments. \\
+Batch Pipeline & Verifies reveals, computes quality-weighted contributions, builds the attribution tree, encrypts the payload, and registers the dataset. \\
+Access Gateway & Checks on-chain entitlement and releases or re-encrypts the data key for an authorized buyer. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Three-layer architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+  \node[layerbox] (crowd) {\textbf{Crowdsourcing Protocol}\\[-0.1em]\small epochs \textperiodcentered\ commitments \textperiodcentered\ finalized events};
+  \node[layerbox, below=of crowd] (pipe) {\textbf{Batch Pipeline}\\[-0.1em]\small verify \textperiodcentered\ score \textperiodcentered\ build attribution \textperiodcentered\ encrypt};
+  \node[layerbox, below=of pipe] (main) {\textbf{Main Protocol}\\[-0.1em]\small titles \textperiodcentered\ markets \textperiodcentered\ entitlements \textperiodcentered\ settlement};
+
+  \node[sidebox, left=8mm of crowd] (arcade) {Arcade users\\commit work};
+  \node[sidebox, left=8mm of pipe] (data) {Primary contributor\\supplies data};
+  \node[sidebox, right=8mm of main] (buyer) {Institutional buyer\\purchases access};
+
+  \draw[greenarrow] (arcade) -- node[above,fill=white,inner sep=1pt,font=\scriptsize]{submit} (crowd);
+  \draw[greenarrow] (data) -- node[above,fill=white,inner sep=1pt,font=\scriptsize]{payload} (pipe);
+  \draw[greenarrow] (crowd) -- node[right,fill=white,inner sep=1pt,font=\scriptsize]{events} (pipe);
+  \draw[greenarrow] (pipe) -- node[right,fill=white,inner sep=1pt,font=\scriptsize]{register} (main);
+  \draw[<->,>=Latex,thick,draw=axisgreen] (main) -- node[above,fill=white,inner sep=1pt,font=\scriptsize]{sale + access} (buyer);
+\end{tikzpicture}
+\caption{System architecture. The Crowdsourcing Protocol and Main Protocol do not call each other directly. Events are consumed by the Batch Pipeline, which registers a packaged dataset and anchors the same attribution and content commitments across both protocol surfaces.}
+\label{fig:architecture}
+\end{figure}
+
+The \term{Crowdsourcing Protocol} records time-bounded participation and exposes an auditable event stream. It holds no sale proceeds and performs no contributor payout. The \term{Batch Pipeline} consumes the events, validates work, computes weights, and packages the dataset. The \term{Main Protocol} records the resulting Data Title, handles market transactions, mints access entitlements, accrues revenue, and verifies contributor claims.
+
+This decoupling limits the on-chain interface between the systems. The event schema and the dataset-registration call are the integration contract. Quality methods can evolve without changing the marketplace, and marketplace modules can evolve without changing the Arcade participation surface.
+
+\subsection{End-to-end lifecycle}
+
+A crowdsourced dataset moves through four auditable stages:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+  \node[stagebadge] (n1) {1};
+  \node[flowbox, right=5mm of n1] (s1) {\textbf{Collect}\\[-0.15em]\small Open a bounded epoch; accept participant commitments and reveals; finalize the canonical event range.};
+  \node[stagebadge, below=8mm of n1] (n2) {2};
+  \node[flowbox, right=5mm of n2] (s2) {\textbf{Verify and attribute}\\[-0.15em]\small Check reveals, reject invalid work, score accepted contributions, and construct the deterministic attribution set.};
+  \node[stagebadge, below=8mm of n2] (n3) {3};
+  \node[flowbox, right=5mm of n3] (s3) {\textbf{Package and register}\\[-0.15em]\small Combine primary and accepted data, build the canonical manifest, encrypt the payload, and register title commitments.};
+  \node[stagebadge, below=8mm of n3] (n4) {4};
+  \node[flowbox, right=5mm of n4] (s4) {\textbf{Sell, deliver, and settle}\\[-0.15em]\small Mint the buyer entitlement, deliver the encrypted artifact, accrue net revenue, and allow proof-based contributor claims.};
+  \draw[greenarrow] (n1) -- (n2);
+  \draw[greenarrow] (n2) -- (n3);
+  \draw[greenarrow] (n3) -- (n4);
+\end{tikzpicture}
+\caption{End-to-end lifecycle. Each stage emits or preserves a commitment that can be reconciled with the next stage without placing the underlying dataset on-chain.}
+\label{fig:lifecycle}
+\end{figure}
+
+The packaging anchor links the source epochs to the registered \code{datasetId}, manifest, content root, artifact hash, and attribution set. A buyer transaction then credits net revenue to that title; each contributor independently proves a committed weight and claims only the unpaid portion of the resulting historical entitlement.
+
+\section{Data Titles: The Core Coordination Primitive}
+
+\subsection{Separating data from rights}
+
+A \term{Data Title} is the canonical protocol record for a dataset. It is not the dataset payload itself. The payload remains in an off-chain storage and delivery system; the title binds a stable dataset identifier to the commitments, policy, market state, and settlement state required for independent verification.
+
+This separation is deliberate. Robot-learning datasets can be too large, too sensitive, or too legally constrained for public replication. The protocol therefore commits to content and governs rights without pretending that a public blockchain is the data plane.
+
+\subsection{Identity, commitments, and versioning}
+
+Each title binds at minimum:
+\begin{itemize}
+  \item a unique \code{datasetId}, explicit version, optional parent title, and lineage identifier;
+  \item an immutable manifest URI and \code{manifestHash};
+  \item a logical \code{contentRoot} for the canonical plaintext object set and an \code{artifactHash} for the encrypted bytes delivered to buyers;
+  \item public-sample and encrypted-payload URIs committed by the manifest;
+  \item a contributor-weights Merkle root and total weight;
+  \item a payment token, fee policy, and revenue accumulator;
+  \item a license identifier, exclusivity scope, copy count, and current listing state; and
+  \item an access-policy reference used by the delivery gateway.
+\end{itemize}
+
+The manifest uses a versioned deterministic serialization. V1 should select one normative encoding, publish test vectors, and reject any manifest whose bytes are not canonical. Hashing an informal JSON object is insufficient because semantically equivalent serializations can produce different digests. Solidity-side structured hashing uses \code{abi.encode}, not ambiguous packed encoding when more than one dynamic field is present.\cite{solidityabi}
+
+The two content commitments answer different questions. The \code{contentRoot} identifies the logical files and schema after decryption; the \code{artifactHash} verifies the exact ciphertext fetched from storage. Re-encrypting the same data changes \code{artifactHash} but not \code{contentRoot}. The manifest binds both values together with compression, chunking, encryption suite, key version, sample URI, payload URI, and schema version.
+
+Material changes to payload contents or attribution create a new title version. They do not mutate commitments against which payments or claims have accrued. In v1, \code{contentRoot}, \code{manifestHash}, the weights root, and total weight are frozen by a non-upgradeable Dataset Registry before activation of the first listing. A corrected build creates a new version with an explicit parent and migration policy; historical claims remain under the original denominator.
+
+\subsection{Lineage and exclusivity scope}
+
+Every title declares an exclusivity scope: \code{TITLE} or \code{LINEAGE}. Title-scoped exclusivity prevents future sales only under that exact \code{datasetId}. Lineage-scoped exclusivity also prevents the registrar from activating a descendant or duplicate title carrying the same \code{lineageId} or \code{contentRoot}. Because a protocol cannot reliably detect every semantically derived dataset, lineage protection is supplemented by seller representations and non-circumvention terms. The paper does not describe protocol exclusivity as ownership of undisclosed off-chain copies or related data.
+
+\subsection{Lifecycle and market state}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=12mm and 17mm]
+  \node[greenbox,text width=30mm] (draft) {Draft\\registered};
+  \node[greenbox,text width=34mm,right=of draft] (listed) {Listed\\copy or exclusive};
+  \node[greenbox,text width=34mm,right=of listed] (sold) {Exclusively sold\\terminal};
+  \node[smallbox,text width=30mm,below=12mm of listed] (off) {Delisted};
+  \draw[greenarrow] (draft) -- (listed);
+  \draw[greenarrow] (listed) -- (sold);
+  \draw[greenarrow] (listed.south east) to[bend left=12] (off.east);
+  \draw[greenarrow] (off.west) to[bend left=12] (listed.south west);
+  \draw[greenarrow,loop above,min distance=9mm] (listed) to (listed);
+\end{tikzpicture}
+\caption{Proposed Data Title state model. Draft titles may be listed; listed titles may be delisted and relisted. Copy sales leave the title listed, while an exclusive settlement moves it to the terminal state and closes future sales within the declared scope.}
+\label{fig:title-state}
+\end{figure}
+
+A title may offer non-exclusive copy licenses, forward-exclusive rights, or---only when policy allows---lineage-scoped exclusivity. The protocol enforces the configured on-chain transition and known lineage constraints. Legal scope, permitted uses, territorial limits, non-circumvention obligations, and intellectual-property terms are expressed in the referenced license rather than inferred from token ownership.
+
+\section{Main Protocol}
+
+\subsection{Contract modules}
+
+The Main Protocol is organized as modules with narrow responsibilities.
+
+\begin{table}[htbp]
+\centering
+\caption{Proposed Main Protocol modules}
+\label{tab:main-modules}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.26\textwidth}X@{}}
+\toprule
+Module & Responsibility \\
+\midrule
+Contributor Registry & Resolves stable contributor identifiers to current payout addresses; rotation never changes a dataset's attribution root. \\
+Dataset Registry & Non-upgradeable store for Data Title versions, manifests, content commitments, lineage, policy, and lifecycle state. \\
+Marketplace & Executes fixed-price copy and exclusive purchases and mints entitlements. \\
+Auction House & Runs optional time-bounded exclusive-right auctions and settles a winning bid. \\
+Entitlement Token & Records non-transferable v1 access entitlements with ERC-1155-style identifiers and balances. \\
+Revenue Splitter & Non-upgradeable versioned vault that accumulates net revenue and verifies deterministic Merkle-weight claims. \\
+Protocol Config & Stores supported payment tokens, fee recipient, fees, roles, and pause state. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The modular boundary is architectural rather than prescriptive: an implementation may combine modules to reduce deployment and call overhead, provided that state transitions and authorization remain equivalent.
+
+\subsection{Registration and listing}
+
+An authorized registrant creates a title version with manifest, content, lineage, and attribution commitments; a payment token; and an access-policy reference. A listing then specifies the sale mode, price or reserve, license reference, exclusivity scope, and availability window. Listing creation must fail if commitments have not been frozen, the title or protected lineage has already been exclusively sold, or the listing conflicts with the declared policy.
+
+Payments use a configured ERC-20-compatible token. Implementations use safe-transfer wrappers and observed balance deltas and reject unsupported fee-on-transfer or rebasing behavior. Unless otherwise configured, examples assume a USDC-like stablecoin with six decimals; that assumption is not a protocol guarantee. A centralized stablecoin may block addresses, suspend transfers, depeg, or become unavailable, potentially freezing settlement funds. Token admission therefore requires issuer-risk review, exposure caps, and an incident plan; it does not make issuer-level freezes recoverable on-chain.\cite{circleusdc}
+
+\subsection{Copy-license settlement}
+
+For a fixed-price copy purchase, the marketplace:
+\begin{enumerate}
+  \item validates the listing, buyer, deadline, and payment amount;
+  \item transfers payment into the settlement path;
+  \item deducts the protocol fee and credits net revenue to the title;
+  \item mints or records the buyer's access entitlement; and
+  \item emits a sale event containing the dataset, license, buyer, and amounts.
+\end{enumerate}
+
+The transaction is atomic: payment, entitlement, and revenue accrual either all succeed or all revert. A copy entitlement does not imply transfer of title ownership or copyright.
+
+\subsection{Exclusive settlement and auctions}
+
+An exclusive purchase follows the same payment and accrual path but additionally moves the title into a terminal \code{ExclusivelySold} state. A fixed-price sale can perform that transition directly. An auction escrows bids, identifies the highest valid bid under explicit tie-breaking rules, and calls the same exclusive-settlement routine.
+
+The proposed v1 auction scope is one title per auction with one configured payment token. Bid withdrawal, anti-sniping extensions, and whether losing bids are pulled or pushed are implementation choices that require separate gas and denial-of-service analysis.
+
+\section{Crowdsourcing Protocol}
+
+\subsection{Epoch-based participation}
+
+The Crowdsourcing Protocol records Arcade participation in bounded epochs. An epoch defines a task or campaign identifier, commit and reveal windows, the accepted submission format, and an operator. Epochs are opened, closed, and finalized through explicit state transitions so that downstream processing can identify a stable event range.
+
+\subsection{Commit and reveal}
+
+A participant first submits a commitment:
+\[
+\begin{aligned}
+  c_i = \operatorname{keccak256}\!\bigl(\operatorname{abi.encode}(&D_C,
+  \code{chainId},\code{contract},\code{epochId},\\[-0.2em]
+  &\code{participantId},\code{itemSetHash},
+  \code{answersHash},s_i)\bigr),
+\end{aligned}
+\]
+where \(D_C\) is a fixed commitment-domain constant and \(s_i\) is a participant-chosen salt. The item-set hash commits to an ordered, canonically encoded task set; the answers hash commits to the corresponding ordered answers or artifact manifest. The reveal may be transmitted off-chain to the Batch Pipeline, which checks the exact normative encoding and recomputes \(c_i\). The chain need not store raw labels, videos, or trajectories.
+
+The commitment reduces simple copying during an open round, but it does not by itself prove quality, authorship, or availability. Quality is established by the pipeline's validation policy and becomes economically relevant only when accepted weights are committed during dataset registration.
+
+\subsection{Gasless participation}
+
+To reduce wallet friction, the protocol may accept calls through an ERC-2771-compatible trusted forwarder. The recipient checks \code{isTrustedForwarder}, derives the effective sender only from a verified forwarded request, and never trusts an arbitrary calldata suffix. Direct wallet submission remains supported. Gas sponsorship changes transaction delivery, not ownership of the participant identity or the validity rules for an epoch.
+
+A trusted forwarder can forge effective senders if compromised or malicious. V1 therefore uses an immutable forwarder address where feasible; otherwise a forwarder change is a timelocked governance action with monitoring and an emergency disable path. An upgradeable forwarder is treated as an administrative trust dependency, not as an untrusted relay.\cite{erc2771}
+
+\subsection{No custody and no payout}
+
+The Crowdsourcing Protocol does not hold buyer funds, issue sale rewards, or calculate final economic entitlements. It exposes an immutable participation trail and finalized epoch commitments. This boundary avoids duplicating accounting state and keeps commercial settlement concentrated in the Main Protocol.
+
+\section{Batch Pipeline and Inter-Protocol Interface}
+
+\subsection{Verification and scoring}
+
+The Batch Pipeline is an authorized off-chain service in v1. For each finalized epoch it:
+\begin{enumerate}
+  \item indexes canonical participation events after the configured confirmation depth;
+  \item resolves off-chain reveals and verifies their commitments;
+  \item rejects malformed, late, duplicate, or policy-ineligible submissions;
+  \item scores accepted work using consensus, honeypots, expert review, or task-specific metrics;
+  \item maps accepted work to stable contributor identifiers and non-negative weights; and
+  \item emits an auditable build manifest containing software version, inputs, decisions, and outputs.
+\end{enumerate}
+
+Scoring policy is intentionally outside the settlement contract. The contract verifies that a claim belongs to the committed root; it does not judge annotation quality. The build manifest and optional challenge process provide the accountability layer for that operator decision.
+
+\subsection{Attribution commitment}
+
+The pipeline creates an \code{attributionSetId} before registration and rejects duplicate contributor identifiers, zero weights, and any leaf set whose checked sum differs from \code{totalWeight}. For contributor \(i\), it computes:
+\[
+\begin{aligned}
+  P_i = \operatorname{keccak256}\!\bigl(\operatorname{abi.encode}(&D_W,
+  \code{chainId},\code{splitter},\code{attributionSetId},\\[-0.2em]
+  &\code{contributorId}_i,w_i)\bigr),\\
+  L_i = \operatorname{keccak256}(P_i).
+\end{aligned}
+\]
+The second hash separates fixed-length leaves from internal nodes. Leaf records are sorted by \code{contributorId} for reproducible construction. Each internal node is
+\[
+  H_N(a,b)=\operatorname{keccak256}(\min(a,b)\,\|\,\max(a,b)).
+\]
+V1 uses one pinned OpenZeppelin Standard Merkle Tree implementation and publishes normative test vectors. This matches the commutative, sorted-pair assumption of \code{MerkleProof}; a different tree convention is not proof-compatible.\cite{ozmerkle}
+
+Payout addresses are deliberately absent from the leaf. The immutable root binds a stable contributor identity and weight, while the Contributor Registry resolves that identity to a current payout address. A rotation is authorized under the registry's recovery policy, is nonce-protected and delayed, and never resets \code{claimed[datasetId][contributorId]}. Anyone may relay a claim, but the splitter transfers only to the registry-resolved address.
+
+\subsection{Proof availability and contributor privacy}
+
+The root and build-manifest hash are public. A public leaf list may reveal contribution weights and linkable identities even when it contains no payout address. V1 therefore does not require universal publication of identifiable leaves. Each contributor receives a content-addressed proof bundle through an authenticated channel; encrypted mirrors and independent indexers may provide redundancy. A pseudonymous aggregate leaf file may be published only under the dataset's disclosure policy and participant consent. Full leaf data required for a challenge is made available to authorized auditors under the challenge rules. This is a privacy--auditability trade-off, not a claim of complete public transparency.
+
+\subsection{Packaging and anchoring}
+
+Accepted crowdsourced data is combined with any primary-contributor data, normalized, chunked, encrypted, and placed in off-chain storage. The pipeline registers the title version with \code{manifestHash}, \code{contentRoot}, \code{artifactHash}, \code{attributionSetId}, weights root \(R_W\), total weight \(W\), manifest URI, and access-policy reference. Finally it anchors the link from source epochs to the new \code{datasetId}.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum inter-protocol event surface}
+\label{tab:event-surface}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.25\textwidth}p{0.27\textwidth}X@{}}
+\toprule
+Event & Producer & Purpose \\
+\midrule
+Participation\-Committed & Crowdsourcing Protocol & Canonical record of participant, epoch, and commitment. \\
+EpochFinalized & Crowdsourcing Protocol & Freezes the source event range and aggregate commitment. \\
+DatasetRegistered & Main Protocol & Records content and attribution commitments for a new title. \\
+DatasetPackaged & Pipeline anchor & Links one or more epochs to the registered title and build manifest. \\
+RevenueAccrued & Main Protocol & Exposes gross sale, protocol fee, and net contributor revenue. \\
+RevenueClaimed & Main Protocol & Records contributor identity, amount, and destination. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+There is no direct contract-to-contract call between the Crowdsourcing Protocol and Main Protocol. This event-mediated interface is a security boundary and must be monitored for chain reorganizations, duplicate processing, and mismatched identifiers.
+
+\section{Attribution and Revenue Settlement}
+
+\subsection{Cumulative-revenue accounting}
+
+Let \(G_d\) be the settlement token actually received for dataset \(d\), let \(b_d\) be a listing-snapshotted fee in basis points with \(0\le b_d\le10{,}000\), and let \(N_d\) be net contributor revenue:
+\[
+  F_d = \left\lfloor \frac{G_d b_d}{10{,}000} \right\rfloor,
+  \qquad
+  N_d = G_d - F_d.
+\]
+Each sale increments the dataset's cumulative net revenue:
+\[
+  C_d \leftarrow C_d + N_d.
+\]
+The accumulator is monotonic. Claims never reduce \(C_d\); instead, the contract separately records how much each contributor identity has already claimed. The implementation calculates both products with full-precision \code{Math.mulDiv} and an explicit floor rounding mode, avoiding overflow in the intermediate product even when the final quotient fits in 256 bits.\cite{ozmath}
+
+\subsection{Entitlement and claims}
+
+For a unique committed contributor identity \(i\), weight \(w_i\), and dataset total \(W_d=\sum_i w_i\), the contributor's historical entitlement at cumulative revenue \(C_d\) is:
+\[
+  E_{i,d}(C_d) =
+  \left\lfloor \frac{C_d\, w_i}{W_d} \right\rfloor.
+\]
+If \(Q_{i,d}=\code{claimed[datasetId][contributorId]}\) is the amount previously claimed, the currently claimable amount is:
+\[
+  A_{i,d} =
+  \max\!\left(0, E_{i,d}(C_d)-Q_{i,d}\right).
+\]
+On a valid claim, the contract sets \(Q_{i,d}\leftarrow Q_{i,d}+A_{i,d}\) before transferring funds to the current registry-resolved payout address. This checks-effects-interactions order, combined with reentrancy protection, prevents the same accrued entitlement from being paid twice. Duplicate contributor identities are invalid at root construction; without this uniqueness rule, the accounting key and Merkle leaves would not represent the same set.
+
+\subsection{Worked example}
+
+Assume a sale generates net contributor revenue of \(9{,}900\) units after fees and the committed total weight is \(10{,}000\).
+
+\begin{table}[htbp]
+\centering
+\caption{Illustrative revenue allocation}
+\label{tab:revenue-example}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Contributor & Weight & Share & Claimable amount \\
+\midrule
+A & 6,000 & 60\% & 5,940 \\
+B & 2,500 & 25\% & 2,475 \\
+C & 1,500 & 15\% & 1,485 \\
+\midrule
+Total & 10,000 & 100\% & 9,900 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+After a later sale, each contributor proves the same immutable weight and claims only the increase in cumulative entitlement. The contract therefore does not need to loop over contributors when a sale occurs and does not need a mutable per-sale allocation table.
+
+\subsection{Scale, rounding, and dust}
+
+Merkle verification makes claim cost logarithmic in the number of contributors, while sale cost remains constant with respect to contributor count. Integer division may leave bounded rounding dust in the contract. V1 must define whether dust remains for future accrual, is swept after a terminal deadline, or is assigned by a deterministic remainder rule. A privileged sweep must never make valid, unexpired claims insolvent.
+
+\subsection{Value-backed rewards}
+
+Contributor revenue is funded by actual net sales attributed to a registered dataset. The system does not require inflationary token emissions to create an accounting liability. A weight is an accounting parameter for allocating realized dataset revenue; it does not, by itself, determine the legal or regulatory characterization of a contributor arrangement. No amount is claimable until the relevant title has received net revenue, and neither a weight nor participation guarantees that a dataset will sell. Classification depends on the complete facts, representations, distribution method, and applicable law and requires jurisdiction-specific legal review.\cite{sec2026}
+
+\section{Data Access and Delivery}
+
+\subsection{Public metadata and gated payloads}
+
+Dataset metadata, schema, provenance summary, license reference, and an approved sample may be public. The complete payload is encrypted and distributed through an Access Gateway or equivalent delivery service. The on-chain entitlement is the authorization source; the gateway is the enforcement and delivery point.
+
+\subsection{Wallet-based authorization}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=15mm and 23mm]
+  \node[sidebox,text width=28mm] (buyer) {Buyer wallet};
+  \node[greenbox,text width=34mm,right=22mm of buyer] (gateway) {Access Gateway};
+  \node[sidebox,text width=30mm,above right=8mm and 22mm of gateway] (chain) {Main Protocol\\\code{hasAccess}};
+  \node[sidebox,text width=30mm,below right=8mm and 22mm of gateway] (storage) {Encrypted storage};
+
+  \draw[greenarrow] (buyer.north east) to[bend left=12]
+    node[above,fill=white,text=axisgreen,font=\bfseries\scriptsize,inner sep=1.5pt]{1} (gateway.north west);
+  \draw[greenarrow] (gateway.south west) to[bend left=12]
+    node[below,fill=white,text=axisgreen,font=\bfseries\scriptsize,inner sep=1.5pt]{4} (buyer.south east);
+  \draw[greenarrow] (gateway.north east) --
+    node[above,sloped,fill=white,text=axisgreen,font=\bfseries\scriptsize,inner sep=1.5pt]{2} (chain.west);
+  \draw[greenarrow] (storage.west) --
+    node[below,sloped,fill=white,text=axisgreen,font=\bfseries\scriptsize,inner sep=1.5pt]{3} (gateway.south east);
+\end{tikzpicture}
+\caption{Proposed access flow: (1) the buyer submits a nonce-bound signed challenge; (2) the gateway verifies the entitlement on-chain; (3) storage returns the committed ciphertext; and (4) the gateway delivers the verified artifact and wrapped data key.}
+\label{fig:access-flow}
+\end{figure}
+
+The signed challenge includes a nonce, domain, chain identifier, verifying contract, entitlement identifier, requested scope, and expiry. The gateway consumes the nonce and rejects replay, cross-domain reuse, and stale signatures. V1 exposes \code{hasAccess(entitlementId, account)} rather than inferring all rights from a dataset identifier alone.
+
+\subsection{Envelope encryption}
+
+Each payload is chunked and encrypted with a randomly generated 256-bit data-encryption key using AES-256-GCM. Every chunk under a given data key uses a unique 96-bit IV and a 128-bit authentication tag. IV reuse under the same key is forbidden. Associated authenticated data binds \code{datasetId}, title version, \code{manifestHash}, object path, chunk index, and key version so that valid ciphertext cannot be transplanted into a different delivery context.\cite{nistgcm}
+
+The data key is wrapped by a gateway-held or managed key-encryption key. Rotating the key-encryption key re-wraps the same data key without changing ciphertext; rotating the data key requires re-encryption and a new title artifact version. The gateway verifies \code{artifactHash} before release, and the buyer can verify both the artifact and the manifest after download.
+
+Encryption protects stored and transported bytes; it does not prevent an authorized buyer from copying plaintext after delivery. Watermarking, contractual restrictions, segmented delivery, audit logging, and secure compute can deter or detect leakage but cannot make downloaded data non-copyable.
+
+\subsection{Gateway trust and future hardening}
+
+In v1, the gateway is a trusted availability and confidentiality component. It can deny service, mishandle keys, or release data contrary to policy even if on-chain accounting remains correct. Operational controls should include hardware-backed key storage, dual control, key-use logs, rate limits, incident response, and redundant storage.
+
+Later versions may move key release or approved computation into an HSM, TEE, or MPC system and publish attestations. Such mechanisms reduce selected operator powers; they do not automatically validate the legal rights attached to the underlying data.
+
+\section{Licensing and Exclusivity}
+
+\subsection{Four distinct rights}
+
+\begin{table}[htbp]
+\centering
+\caption{Rights that must not be conflated}
+\label{tab:rights}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.24\textwidth}X X@{}}
+\toprule
+Concept & Protocol evidence & Meaning \\
+\midrule
+Dataset identity & Data Title and content commitment & Which packaged dataset the record describes. \\
+Access entitlement & Token balance or entitlement record & Whether an account may request the gated payload. \\
+Usage license & Referenced legal terms and license identifier & What an authorized recipient may do with the data. \\
+IP ownership & External legal rights and agreements & Who owns copyright, database rights, or other underlying rights. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An access token is not, by itself, a transfer of intellectual property. Every sale mode must resolve to explicit license terms that define use, sublicensing, model-training outputs, confidentiality, duration, and governing law.
+
+\subsection{Copy licenses}
+
+A copy license is non-exclusive: multiple buyers may hold access and use rights at the same time. The marketplace may continue to sell copies until the listing expires, is delisted, or the title transitions to an exclusive state. In v1, access entitlements are non-transferable. All ERC-1155 transfer and operator-approval entry points reject user-initiated transfers; mint and burn remain protocol-controlled. A later transferable license is a new entitlement class and license version, not a configuration toggle applied retroactively.\cite{erc1155}
+
+The entitlement identifier is:
+\[
+\begin{aligned}
+  \code{entitlementId}=\operatorname{uint256}\!\bigl(
+  \operatorname{keccak256}(\operatorname{abi.encode}(&\code{datasetId},
+  \code{version},\code{licenseId},\\[-0.2em]
+  &\code{saleMode},\code{expiryClass}))\bigr).
+\end{aligned}
+\]
+Existing copy entitlements remain valid after a forward-exclusive sale unless their own license expires. Title state prevents new minting; it does not erase previously granted balances.
+
+\subsection{Exclusive modes}
+
+\term{Forward exclusivity} grants the buyer exclusive rights against future protocol sales within the declared title or lineage scope while preserving previously granted copy licenses. \term{Lineage-scoped exclusivity} additionally blocks activation of known descendants or a duplicate logical content root. The contract can verify protocol history and registered lineage only, not undisclosed off-chain licenses or semantically similar derivatives. A lineage-exclusive listing therefore requires zero prior protocol copy sales where promised, explicit seller representations, non-circumvention terms, and a contractual remedy.
+
+\section{Security Model}
+
+\subsection{Security objectives}
+
+The design aims to preserve five properties:
+\begin{enumerate}
+  \item \textbf{Settlement integrity:} each valid sale credits the correct title, fee recipient, and entitlement.
+  \item \textbf{Claim integrity:} no contributor can claim above the fraction committed by the immutable root.
+  \item \textbf{State integrity:} exclusive settlement prevents later protocol sales within the declared title or registered lineage scope.
+  \item \textbf{Commitment integrity:} registered content and attribution commitments cannot be silently replaced after economic activity begins.
+  \item \textbf{Identity integrity:} payout rotation cannot alter attribution, reset claims, or redirect payment without contributor-authorized recovery.
+\end{enumerate}
+
+\subsection{Threats and mitigations}
+
+\begin{longtable}{@{}>{\bfseries\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}@{}}
+\caption{Principal threats and proposed controls}\label{tab:threats}\\
+\toprule
+Threat & Failure mode & Controls \\
+\midrule
+\endfirsthead
+\toprule
+Threat & Failure mode & Controls \\
+\midrule
+\endhead
+Reentrancy & Malicious token or recipient re-enters settlement or claim logic. & Checks-effects-interactions, reentrancy guard, constrained token allowlist, pull-based claims. \\
+Double claim & A contributor reuses a proof or rotates a payout address. & Key claims by dataset and stable contributor ID; update state before transfer; rotation never resets the claimed amount. \\
+Duplicate identity & Two leaves use one contributor ID and break the one-key accounting model. & Reject duplicate IDs during deterministic root construction and independently verify the manifest sum. \\
+Merkle substitution & Operator or later implementation changes weights after revenue accrues. & Store root, total weight, and attribution-set ID in a non-upgradeable registry before first listing; corrections create a new version. \\
+Root or artifact mismatch & A proof bundle, plaintext object set, or delivered ciphertext differs from the registered title. & Canonical encodings; separate manifest, content-root, and artifact commitments; reproducible tooling; pre-activation challenge window. \\
+Front-running & An observer copies a participation answer or buyer action. & Commit--reveal for contributions; slippage and deadline fields for purchases; bind signatures to sender and scope. \\
+Replay & A signed action is reused on another chain or domain. & Nonces, expiry, chain ID, verifying contract, and domain separation. \\
+Forwarder compromise & Trusted relay forges effective senders or its implementation is changed. & Verify ERC-2771 trust explicitly; prefer immutable forwarder; timelock and monitor changes; retain direct submission and emergency disable. \\
+Unauthorized upgrade & Admin replaces executable code or bypasses a settlement invariant. & Keep commitment and splitter state in non-upgradeable versioned contracts; timelock, multisig, role separation, and upgrade simulation for mutable edge modules. \\
+Gateway compromise & Keys or plaintext are released improperly, or entitlement checks are bypassed. & HSM-backed keys, dual control, audit logs, least privilege, envelope-key rotation, entitlement-bound AAD, and incident playbooks. \\
+IV reuse & AES-GCM nonce reuse compromises confidentiality and integrity. & Generate a unique 96-bit IV for every chunk under each data key; record it in the authenticated manifest; reject duplicates during packaging. \\
+Storage or proof loss & Payload or contributor proof material becomes unavailable. & Redundant content-addressed storage, integrity checks, authenticated contributor proof bundles, independent mirrors, and contractual availability targets. \\
+Bad scoring & Pipeline assigns incorrect or biased weights. & Versioned policy, honeypots, consensus metrics, review logs, challenge mechanism, operator accountability. \\
+Chain reorganization & Pipeline processes non-final participation events. & Confirmation-depth policy, canonical block references, idempotent replay and reconciliation. \\
+Lineage bypass & Seller re-registers identical or derived data to evade an exclusive sale. & Reject duplicate content roots and protected lineage IDs; bind parentage in the manifest; seller representations and contractual non-circumvention for semantic derivatives. \\
+Token or issuer risk & Fee-on-transfer behavior, blacklist, depeg, or issuer freeze breaks settlement assumptions. & Supported-token allowlist, observed balance deltas, exposure limits, circuit breakers, and an incident plan that never rewrites accrued claims. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Challenge mechanism}
+
+The source design leaves challenge mechanics open. A credible v1 process should publish the build manifest and anonymized aggregate commitments before sales, deliver individual proof bundles, provide authorized auditors with the full attribution set, and define a bounded pre-activation challenge window. The rules must identify who may pause activation, what evidence is admissible, how contributor privacy is protected, and how a corrected version is created. An optimistic bond-and-slash design is possible, but should not be claimed until adjudication, bond sizing, and appeal rules are specified.
+
+\section{Deployment and Administration}
+
+\subsection{Execution environment}
+
+The proposed implementation targets an EVM-compatible Layer 2. Base, Arbitrum, and OP Mainnet are candidate environments; no deployment chain is fixed by this design. Selection should consider stablecoin liquidity, finality assumptions, data-availability costs, sequencer risks, monitoring support, and the buyer's operational environment.
+
+Settlement uses an allowlisted ERC-20-compatible stablecoin. Native-token prices should be out of scope for v1 unless the protocol adds explicit price-oracle and volatility controls.
+
+\subsection{Roles}
+
+\begin{table}[htbp]
+\centering
+\caption{Proposed administrative roles}
+\label{tab:roles}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.23\textwidth}X@{}}
+\toprule
+Role & Minimum authority \\
+\midrule
+Governance & Schedules upgrades and material configuration changes through a timelock. \\
+Dataset Registrar & Creates titles and commits verified pipeline outputs. \\
+Listing Manager & Creates or updates listings within title-owner authorization. \\
+Epoch Operator & Opens, closes, and finalizes crowdsourcing epochs. \\
+Forwarder Governance & Changes or disables an approved meta-transaction forwarder through a timelock. \\
+Contributor Recovery & Executes delayed payout-address recovery under a published authorization policy. \\
+Pauser & Suspends narrowly scoped new listings, sales, or gateway delivery during an incident. \\
+Treasury & Receives protocol fees; has no authority over contributor allocations. \\
+Gateway Operator & Delivers entitled payloads and manages operational encryption keys. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Production roles should be held by separate multisig accounts wherever practical. The pauser should not be able to upgrade contracts, rewrite commitments, rotate contributor payouts, or transfer contributor funds. Pausing new sales or entitlement minting should not pause valid revenue claims unless a settlement-specific exploit threatens solvency. Emergency powers require public events, a maximum initial pause duration, an incident runbook, and a defined path to unpause.
+
+\subsection{Upgradeability}
+
+V1 proposes non-upgradeable, versioned deployments for the Dataset Registry and Revenue Splitter because those modules hold identity commitments, claim denominators, and accrued funds. A corrected implementation deploys a new version; it does not change the semantics of an active title or migrate balances without an explicit, contributor-solvent procedure.
+
+Marketplace, Auction House, Crowdsourcing, and configuration modules may use a UUPS-compatible proxy where a stable address has sufficient operational value to justify the governance risk. Such implementations follow the ERC-1967 storage-slot convention, protect initializers, reserve storage layout, test upgrades against all invariants, emit upgrade events, and route authorization through a multisig and timelock. \cite{erc1822,erc1967} A proxy pattern does not make a mutable module equivalent to an immutable commitment store.
+
+\section{Limitations and Open Problems}
+
+\subsection{Current trust assumptions}
+
+The design is verifiable but not trustless. V1 relies on the Batch Pipeline to judge work quality and on the Access Gateway to keep encrypted data available and confidential. The chain makes the operator's commitments durable and settlement independently checkable; it cannot establish that an unseen video is useful, that a legal representation is true, or that an authorized buyer will not leak plaintext.
+
+\subsection{Data protection and legal compliance}
+
+Robot data may include people, homes, workplaces, voices, locations, or confidential processes. Collection and delivery therefore require a documented lawful basis, consent or other authorization where applicable, retention and deletion procedures, regional controls, and a response path for data-subject or rights-holder requests. Personal data and raw trajectories should not be placed directly on-chain. A content hash can itself remain personal data in some contexts and does not eliminate compliance duties.
+
+\subsection{Unresolved v1 choices}
+
+The following items must be resolved in the implementation specification:
+\begin{enumerate}
+  \item the contributor proof-distribution, auditor-disclosure, and recovery policy;
+  \item whether reveals are stored off-chain only or additionally anchored in a reveal root;
+  \item how lineage identifiers, parentage, and semantically derived datasets are adjudicated;
+  \item auction cancellation, extension, refund, withdrawal, and tie-breaking rules;
+  \item the weight policy between primary data and crowdsourced contributions;
+  \item challenge standing, duration, evidence, privacy safeguards, remedies, and operator bonds;
+  \item the treatment of rounding dust, abandoned entitlements, and long-unclaimed balances;
+  \item stablecoin exposure limits, circuit breakers, deployment chain, and confirmation depth; and
+  \item the legal definition and enforceability of each license and exclusivity mode.
+\end{enumerate}
+
+These are specification dependencies, not invisible implementation details. None should be represented as finalized before governance, legal, and engineering review agree on a testable rule.
+
+\section{Protocol Evolution}
+
+\begin{table}[htbp]
+\centering
+\caption{Proposed staged evolution}
+\label{tab:roadmap}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.18\textwidth}p{0.24\textwidth}X@{}}
+\toprule
+Stage & Operating model & Capability \\
+\midrule
+Phase I & Permissioned launch & Curated registrars and epoch operators; fixed-price copy sales; authenticated contributor proof bundles; auditor access; managed gateway; multisig administration. \\
+Phase II & Verifiable expansion & Reproducible build manifests, bounded challenges, exclusive auctions, stronger gateway attestations, and third-party indexing. \\
+Phase III & Open coordination & Multiple authorized pipelines, portable contributor identities, standardized license profiles, decentralized verification or adjudication where economically justified. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Progress between phases should be evidence-driven. Additional decentralization is useful only when it reduces a material trust bottleneck without making safety, privacy, or buyer usability worse.
+
+\section{Conclusion}
+
+Nurture Protocol separates three problems that are often collapsed: proving what dataset is being sold, determining who has access and under which license, and allocating realized revenue to the contributors whose work produced the dataset. Data Titles bind these concerns without putting the dataset itself on-chain. The Crowdsourcing Protocol records participation, the Batch Pipeline validates and packages it, and the Main Protocol handles rights and settlement.
+
+The resulting architecture supports non-exclusive and scope-bounded exclusive markets, gasless contribution, authenticated encrypted delivery, and scalable claims through version-frozen Merkle weights and cumulative-revenue accounting. It also makes the remaining trust assumptions explicit. V1 is not a claim that blockchains can verify data quality, detect every derived dataset, guarantee stablecoin availability, or enforce confidentiality after delivery. It is a practical design for making rights state, attribution commitments, transaction history, and revenue settlement legible and independently auditable while the surrounding operational systems mature.
+
+\FloatBarrier
+\appendix
+
+\section{Reference Data Structures}
+
+\begin{lstlisting}[caption={Illustrative Solidity-like structures}]
+enum SaleMode { None, Copy, ForwardExclusive, LineageExclusive }
+enum ExclusivityScope { Title, Lineage }
+enum TitleState { Draft, Listed, Delisted, ExclusivelySold }
+
+struct DataTitle {
+    address titleOwner;
+    uint64 version;
+    uint256 parentDatasetId;
+    bytes32 lineageId;
+    bytes32 manifestHash;
+    bytes32 contentRoot;
+    bytes32 artifactHash;
+    bytes32 attributionSetId;
+    bytes32 weightsRoot;
+    uint256 totalWeight;
+    address paymentToken;
+    string manifestURI;
+    string accessPolicyURI;
+    uint64 copiesSold;
+    ExclusivityScope scope;
+    TitleState state;
+}
+
+struct Listing {
+    uint256 datasetId;
+    SaleMode mode;
+    uint256 price;
+    uint64 startsAt;
+    uint64 endsAt;
+    bytes32 licenseId;
+    bytes32 entitlementClass;
+    uint16 feeBps;
+    ExclusivityScope scope;
+    bool active;
+}
+
+struct Epoch {
+    bytes32 campaignId;
+    uint64 commitEndsAt;
+    uint64 revealEndsAt;
+    bytes32 participationRoot;
+    uint256 acceptedCount;
+    bool finalized;
+}
+\end{lstlisting}
+
+\section{Illustrative Contract Interfaces}
+
+\begin{lstlisting}[caption={Main Protocol interfaces}]
+function registerDataset(
+    uint64 version,
+    uint256 parentDatasetId,
+    bytes32 lineageId,
+    bytes32 manifestHash,
+    bytes32 contentRoot,
+    bytes32 artifactHash,
+    bytes32 attributionSetId,
+    bytes32 weightsRoot,
+    uint256 totalWeight,
+    address paymentToken,
+    string calldata manifestURI,
+    string calldata accessPolicyURI
+) external returns (uint256 datasetId);
+
+function buyCopy(
+    uint256 listingId,
+    uint256 maxPayment,
+    uint64 deadline
+) external;
+
+function settleExclusive(
+    uint256 listingId,
+    uint256 maxPayment,
+    uint64 deadline
+) external;
+
+function claimRevenue(
+    uint256 datasetId,
+    bytes32 contributorId,
+    uint256 weight,
+    bytes32[] calldata proof
+) external returns (uint256 amount);
+
+function hasAccess(
+    uint256 entitlementId,
+    address account
+) external view returns (bool);
+
+function resolvePayout(
+    bytes32 contributorId
+) external view returns (address payout);
+
+function rotatePayout(
+    bytes32 contributorId,
+    address newPayout,
+    uint256 nonce,
+    bytes calldata authorization
+) external;
+\end{lstlisting}
+
+\Needspace{0.34\textheight}
+\begin{lstlisting}[caption={Crowdsourcing Protocol interfaces}]
+function openEpoch(
+    bytes32 campaignId,
+    uint64 commitEndsAt,
+    uint64 revealEndsAt
+) external returns (uint256 epochId);
+
+function commit(
+    uint256 epochId,
+    bytes32 commitment
+) external;
+
+function finalizeEpoch(
+    uint256 epochId,
+    bytes32 participationRoot,
+    uint256 acceptedCount
+) external;
+
+function anchorDatasetPackaging(
+    uint256[] calldata epochIds,
+    uint256 datasetId,
+    bytes32 manifestHash,
+    bytes32 contentRoot,
+    bytes32 artifactHash,
+    bytes32 attributionSetId,
+    bytes32 weightsRoot,
+    bytes32 buildManifestHash
+) external;
+\end{lstlisting}
+
+\section{Illustrative Event Schema}
+
+\begin{lstlisting}[caption={Events across the protocol boundary}]
+event ParticipationCommitted(
+    uint256 indexed epochId,
+    bytes32 indexed participantId,
+    bytes32 commitment
+);
+
+event EpochFinalized(
+    uint256 indexed epochId,
+    bytes32 participationRoot,
+    uint256 acceptedCount
+);
+
+event DatasetRegistered(
+    uint256 indexed datasetId,
+    bytes32 indexed lineageId,
+    bytes32 manifestHash,
+    bytes32 contentRoot,
+    bytes32 artifactHash,
+    bytes32 attributionSetId,
+    bytes32 weightsRoot,
+    uint256 totalWeight
+);
+
+event DatasetPackaged(
+    uint256 indexed datasetId,
+    bytes32 epochsHash,
+    bytes32 buildManifestHash,
+    bytes32 artifactHash
+);
+
+event RevenueAccrued(
+    uint256 indexed datasetId,
+    uint256 grossAmount,
+    uint256 protocolFee,
+    uint256 netRevenue
+);
+
+event RevenueClaimed(
+    uint256 indexed datasetId,
+    bytes32 indexed contributorId,
+    address indexed payout,
+    uint256 amount
+);
+\end{lstlisting}
+
+\section{Settlement Invariants}
+
+For each dataset \(d\), a conforming implementation should preserve:
+\begin{align}
+  C_d(t+1) &\ge C_d(t), \\
+  0 \le Q_{i,d}(t) &\le
+  \left\lfloor \frac{C_d(t)w_i}{W_d} \right\rfloor, \\
+  \sum_i Q_{i,d}(t) &\le C_d(t), \\
+  W_d &= \sum_i w_i \quad \text{for the committed attribution set}.
+\end{align}
+The committed leaf set contains exactly one positive-weight leaf per contributor ID. Payout rotation leaves \(R_W\), \(w_i\), and \(Q_{i,d}\) unchanged. The splitter must remain solvent for all valid unexpired claims, and an administrative sweep may transfer only demonstrably unencumbered balances.
+
+After a title is \code{ExclusivelySold}, no new entitlement may be minted or sale revenue accrued within its declared title or registered-lineage scope; previously issued copy entitlements remain valid under their license terms. Changing \code{manifestHash}, \code{contentRoot}, \code{artifactHash}, \(R_W\), or \(W_d\) in the registered version is forbidden. A correction creates a new title version with explicit parentage and no implicit movement of claims or balances.
+
+\section{Glossary}
+
+\begin{description}[style=nextline,leftmargin=0pt,labelsep=0pt,itemsep=0.08em,topsep=0.15em,parsep=0pt]
+  \item[Access Gateway] Off-chain service that verifies entitlement and delivers an encrypted dataset payload.
+  \item[Artifact hash] Commitment to the exact encrypted bytes delivered through the gateway.
+  \item[Attribution-set ID] Domain identifier fixed before registration and bound into every contributor leaf.
+  \item[Batch Pipeline] Off-chain system that verifies participation, scores work, packages data, and produces protocol commitments.
+  \item[Commitment] Hash binding a participant or operator to data not published directly on-chain.
+  \item[Content root] Commitment to the canonical logical plaintext object set described by the manifest.
+  \item[Data Title] Canonical on-chain identity and rights record for an off-chain dataset.
+  \item[Entitlement] On-chain evidence that an account may request access under a referenced license.
+  \item[Epoch] Time-bounded crowdsourcing round with explicit commit, reveal, and finalization rules.
+  \item[Forward exclusivity] Exclusive future protocol sales that preserve previously issued copy licenses.
+  \item[Lineage-scoped exclusivity] Forward exclusivity that also blocks protocol activation of registered descendants or a duplicate content root, subject to declared lineage and external legal terms.
+  \item[Merkle weight] Contributor allocation weight committed in a Merkle leaf and verified at claim time.
+  \item[Manifest hash] Commitment to the canonical versioned document binding content, artifact, schema, storage, encryption, and policy metadata.
+\end{description}
+
+\FloatBarrier
+\begingroup
+\scriptsize
+\setlength{\itemsep}{0.12em}
+\setlength{\parskip}{0pt}
+\begin{multicols}{2}
+\begin{thebibliography}{9}
+
+\bibitem{erc20}
+F. Vogelsteller and V. Buterin.
+\newblock \href{https://eips.ethereum.org/EIPS/eip-20}{ERC-20: Token Standard}.
+\newblock Ethereum Improvement Proposals, EIP-20, 2015.
+
+\bibitem{erc1155}
+W. Radomski, A. Cooke, P. Castonguay, J. Therien, E. Binet, and R. Sandford.
+\newblock \href{https://eips.ethereum.org/EIPS/eip-1155}{ERC-1155: Multi Token Standard}.
+\newblock Ethereum Improvement Proposals, EIP-1155, 2018.
+
+\bibitem{erc2771}
+A. Biconomy, S. Raghavendra, and others.
+\newblock \href{https://eips.ethereum.org/EIPS/eip-2771}{ERC-2771: Secure Protocol for Native Meta Transactions}.
+\newblock Ethereum Improvement Proposals, EIP-2771, 2020.
+
+\bibitem{erc1822}
+G. Barros and P. R. Oliveira.
+\newblock \href{https://eips.ethereum.org/EIPS/eip-1822}{ERC-1822: Universal Upgradeable Proxy Standard}.
+\newblock Ethereum Improvement Proposals, EIP-1822, 2019.
+
+\bibitem{erc1967}
+J. Johnston, N. Z. Araujo, and A. Barros.
+\newblock \href{https://eips.ethereum.org/EIPS/eip-1967}{ERC-1967: Proxy Storage Slots}.
+\newblock Ethereum Improvement Proposals, EIP-1967, 2019.
+
+\bibitem{ozmerkle}
+OpenZeppelin.
+\newblock \href{https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography}{Cryptography Utilities: MerkleProof}.
+\newblock OpenZeppelin Contracts 5.x documentation.
+
+\bibitem{ozmath}
+OpenZeppelin.
+\newblock \href{https://github.com/OpenZeppelin/openzeppelin-contracts/blob/release-v5.0/contracts/utils/math/Math.sol}{Math.sol: Full-Precision \code{mulDiv}}.
+\newblock OpenZeppelin Contracts 5.0 source code.
+
+\bibitem{solidityabi}
+Solidity Contributors.
+\newblock \href{https://docs.soliditylang.org/en/latest/abi-spec.html}{Contract ABI Specification: Non-standard Packed Mode}.
+\newblock Solidity documentation.
+
+\bibitem{nistgcm}
+M. Dworkin.
+\newblock \href{https://csrc.nist.gov/pubs/sp/800/38/d/final}{Recommendation for Block Cipher Modes of Operation: GCM and GMAC}.
+\newblock NIST Special Publication 800-38D, 2007.
+
+\bibitem{circleusdc}
+Circle Internet Financial.
+\newblock \href{https://www.circle.com/legal/usdc-terms}{USDC Terms}.
+\newblock Legal terms, accessed August 2026.
+
+\bibitem{sec2026}
+U.S. Securities and Exchange Commission.
+\newblock \href{https://www.sec.gov/rule-release/33-11412}{Application of the Federal Securities Laws to Certain Types of Crypto Assets and Certain Transactions Involving Crypto Assets}.
+\newblock Release No. 33-11412, 2026.
+
+\end{thebibliography}
+\end{multicols}
+\endgroup
+
+\end{document}

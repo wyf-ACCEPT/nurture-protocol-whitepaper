@@ -1,0 +1,32 @@
+# Secrets
+.env
+.env.*
+*.pem
+
+# Packages
+texmf/
+
+# Data
+# Datasets and payloads stay off-chain / out of this repo; figures are TikZ-inline.
+
+# Cache
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+.texpadtmp/
+.DS_Store
+.claude/
