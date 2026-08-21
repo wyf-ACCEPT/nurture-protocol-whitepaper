@@ -1,4 +1,4 @@
-# Nurture Protocol Technical Whitepaper v0.3
+# Nurture Protocol Technical Whitepaper v0.4
 
 Complete editable LaTeX project for the August 2026 technical design draft.
 

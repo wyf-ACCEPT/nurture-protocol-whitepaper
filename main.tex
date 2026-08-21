@@ -40,7 +40,7 @@
 \newcommand{\WhitepaperSubtitle}{Rights, Access, Attribution, and Revenue Settlement for Robot-Learning Data}
 \newcommand{\WhitepaperAuthor}{Nurture Protocol Team}
 \newcommand{\WhitepaperDate}{August 2026}
-\newcommand{\WhitepaperSite}{Technical Design Draft v0.3}
+\newcommand{\WhitepaperSite}{Technical Design Draft v0.4}
 \newcommand{\RunningTitle}{A Verifiable Data Marketplace for Physical AI}
 
 \color{axistext}
@@ -185,8 +185,9 @@ The v1 architecture does not attempt to:
   \item run quality scoring, novelty analysis, or machine-learning workloads inside smart contracts;
   \item make downloaded bytes revocable after they have been delivered to a legitimate buyer;
   \item guarantee that an on-chain entitlement alone establishes copyright or intellectual-property ownership;
-  \item remove all operator trust before launch; or
-  \item subsidize contributors through protocol inflation independent of data demand.
+  \item remove all operator trust before launch;
+  \item subsidize contributors through protocol inflation independent of data demand; or
+  \item issue a transferable contributor reward token, or present contribution points as a claim on one.
 \end{itemize}
 
 These boundaries are part of the security model. They prevent a technical entitlement record from being presented as stronger than the underlying data-delivery and legal systems can support.
@@ -340,6 +341,7 @@ Marketplace & Executes fixed-price copy and exclusive purchases and mints entitl
 Auction House & Runs optional time-bounded exclusive-right auctions and settles a winning bid. \\
 Entitlement Token & Records non-transferable v1 access entitlements with ERC-1155-style identifiers and balances. \\
 Revenue Splitter & Non-upgradeable versioned vault that accumulates net revenue and verifies deterministic Merkle-weight claims. \\
+Sponsorship Vault & Escrows a buyer commitment made before collection begins and settles it into the revenue path when the specified title is registered. \\
 Protocol Config & Stores supported payment tokens, fee recipient, fees, roles, and pause state. \\
 \bottomrule
 \end{tabularx}
@@ -403,6 +405,8 @@ A trusted forwarder can forge effective senders if compromised or malicious. V1 
 
 The Crowdsourcing Protocol does not hold buyer funds, issue sale rewards, or calculate final economic entitlements. It exposes an immutable participation trail and finalized epoch commitments. This boundary avoids duplicating accounting state and keeps commercial settlement concentrated in the Main Protocol.
 
+The boundary holds for sponsored collection as well. Where a buyer commits funds before an epoch runs, the escrow is a Main Protocol object; the crowdsourcing contracts carry only the sponsorship identifier in their event stream and never take custody of the funds.
+
 \section{Batch Pipeline and Inter-Protocol Interface}
 
 \subsection{Verification and scoring}
@@ -460,6 +464,9 @@ DatasetRegistered & Main Protocol & Records content and attribution commitments 
 DatasetPackaged & Pipeline anchor & Links one or more epochs to the registered title and build manifest. \\
 RevenueAccrued & Main Protocol & Exposes gross sale, protocol fee, and net contributor revenue. \\
 RevenueClaimed & Main Protocol & Records contributor identity, amount, and destination. \\
+Sponsorship\-Committed & Main Protocol & Records an escrowed buyer commitment against a campaign, epoch range, and specification. \\
+SponsorshipSettled & Main Protocol & Converts an escrowed commitment into net revenue and a buyer entitlement at registration. \\
+SponsorshipRefunded & Main Protocol & Returns escrowed funds when the specification, acceptance criteria, or deadline are not met. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -526,6 +533,87 @@ Merkle verification makes claim cost logarithmic in the number of contributors, 
 \subsection{Value-backed rewards}
 
 Contributor revenue is funded by actual net sales attributed to a registered dataset. The system does not require inflationary token emissions to create an accounting liability. A weight is an accounting parameter for allocating realized dataset revenue; it does not, by itself, determine the legal or regulatory characterization of a contributor arrangement. No amount is claimable until the relevant title has received net revenue, and neither a weight nor participation guarantees that a dataset will sell. Classification depends on the complete facts, representations, distribution method, and applicable law and requires jurisdiction-specific legal review.\cite{sec2026}
+
+\section{Contribution Incentives and Bootstrapping}
+
+\subsection{Two economic regimes}
+
+The settlement model above is complete once a title earns revenue. It does not describe what a contributor receives before any sale exists, and a protocol whose rewards are funded exclusively by realized sales must state that case rather than leave it implied. The design therefore distinguishes two regimes, requires the protocol to be correct in both, and requires that the first is never presented as the second.
+
+\begin{table}[htbp]
+\centering
+\caption{Contributor economics under each regime}
+\label{tab:regimes}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.21\textwidth}XX@{}}
+\toprule
+& \textbf{Pre-demand} & \textbf{Demand-funded} \\
+\midrule
+Settlement funding & None available & A sponsor commitment escrowed before collection \\
+Contributor receives & A published record of accepted work, with no present cash value & A proportional share of net revenue on the ordinary claim path \\
+Protocol cash cost & Zero & Zero; the sponsor funds settlement \\
+Interval to first claim & Undefined & The packaging interval after epoch finalization \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The transition between regimes is commercial, not technical. Sponsorship converts an operator's speculative inventory position into a buyer's forward commitment; it does not create the buyer. A launch that has not yet found one operates in the first column, and the protocol should be described that way.
+
+\subsection{The settlement-latency problem}
+
+The paper states elsewhere that neither a weight nor participation guarantees that a dataset will sell. The operational consequence is sharper than that disclosure alone conveys. At the moment a contributor performs work, three quantities are undetermined:
+\begin{itemize}
+  \item \(w_i\), assigned by the pipeline only after the epoch is finalized and scored;
+  \item \(W_d\), which depends on the accepted work of every other participant in the packaged epoch range; and
+  \item \(C_d\), which depends on whether, when, and how often the resulting title sells.
+\end{itemize}
+
+Expected compensation is therefore not merely uncertain in magnitude. It is undefined at the time the work is performed, and the interval to the first accrual has no upper bound. A participation interface that displayed a projected payout at submission time would be asserting a figure the protocol does not compute. The mechanisms in this section address that interval and its disclosure. They do not remove the underlying uncertainty, which is a property of selling data rather than of the settlement design.
+
+\subsection{Contribution points}
+
+\term{Contribution points} are a published, per-epoch record of accepted work. They are the pre-image of a weight rather than a separate instrument. The pipeline already derives \(w_i\) from accepted item counts and quality scores; points expose that derivation continuously instead of only at registration. They require no additional on-chain state, because a balance is a function of the finalized epoch commitments and the published acceptance record for that epoch.
+
+Three properties are normative:
+\begin{enumerate}
+  \item \term{Decomposable by epoch.} A balance is scoped to an epoch range and resolves into weights only in titles packaged from that range. A single aggregate figure is misleading and must not be the primary presentation, because points attributable to a title that never sells are permanently non-realizable.
+  \item \term{Non-transferable, with no conversion rate.} Points are not redeemable for a token, are not exchangeable between participants, and carry no promised ratio to any currency.
+  \item \term{No claim before revenue.} Points create no entitlement. The claimable amount remains \(A_{i,d}\) as defined above, which is zero until the relevant title has accrued net revenue.
+\end{enumerate}
+
+Points restate an accrual the protocol already performs; they do not add a second reward system on top of it. A program presented instead as accumulating transferable value, or as an expectation of a future token distribution, would be a materially different arrangement with different disclosure and regulatory consequences, and is outside this design.\cite{sec2026}
+
+\subsection{Sponsored epochs}
+
+Under sponsorship an institutional buyer commits settlement funds against a written specification before collection begins. The specification fixes the campaign or task class, a target count of accepted items, the quality criteria for acceptance, an acceptance deadline, the payment token and amount, and the license and sale mode of the resulting entitlement. Its hash is committed on-chain; the document itself remains off-chain.
+
+Custody stays in the Main Protocol. A sponsorship is a Main Protocol object referencing an epoch range and a future \code{datasetId}, so the no-custody boundary of the Crowdsourcing Protocol is preserved unchanged: the crowdsourcing contracts carry the sponsorship identifier in their event stream and nothing else.
+
+When a title whose packaging anchor matches the sponsored epoch range is registered, the sponsorship settles in one transaction. The protocol fee is deducted, the net amount increments \(C_d\), and the sponsor's entitlement is minted. Contributors become claimable as soon as the attribution root is active. The interval between accepted work and first claim is then the packaging interval, which the operator controls, rather than an open-ended sales cycle.
+
+Four failure paths must be specified before deployment rather than left to implementation:
+\begin{enumerate}
+  \item delivery below the target accepted count, and whether that settles pro rata or refunds in full;
+  \item accepted work that the sponsor considers below the committed quality criteria, including who adjudicates and on what evidence;
+  \item elapse of the acceptance deadline with no registered title; and
+  \item a registered title that does not match the committed specification hash.
+\end{enumerate}
+
+Sponsorship places buyer funds under protocol control before the corresponding work exists, which makes acceptance adjudication an economic decision and not only a quality one. This is the same operator-trust surface as scoring, now with locked funds behind it. A deadline-triggered refund that any party may execute without operator cooperation is the minimum control; operator good faith must not be the only exit. Sponsorship does not otherwise change the attribution model. A sponsor is a buyer, receives an entitlement, and is assigned no weight.
+
+\subsection{Incentives outside settlement}
+
+The Arcade may offer progression, ranking, ladders, tournaments, and cosmetic rewards. These are game-product mechanisms. They create no on-chain state, no entitlement, and no accounting liability, and they are named here only so that the paper is not read to imply that realized revenue is the sole reason to participate. In the pre-demand regime it cannot be, because there is none.
+
+\subsection{What these mechanisms do not resolve}
+
+In the pre-demand regime a participant exchanges time for a record with no present cash value. That is the accurate description and the one that should reach participants. Describing early participation as earning is not supportable while \(C_d\) is zero for every title.
+
+Sponsorship relocates commercial risk to a party willing to underwrite it in advance. It does not reduce the effort required to find that party. A protocol with no sponsor and no sale is, for contributor purposes, in the first regime regardless of how the mechanism is documented.
+
+Points attributable to a title that is never listed or never sells remain non-realizable permanently. No mechanism here converts them, and a presentation implying eventual conversion would misstate the settlement model.
+
+Contributor compensation arrangements also carry jurisdiction-specific consequences that differ by structure. Realized-revenue shares, per-item payments, and chance-contingent prizes raise different worker-classification, consumer-protection, and promotional-competition questions. A guaranteed per-item payment is not automatically the conservative option; it exchanges one classification question for another, and each requires its own review.
 
 \section{Data Access and Delivery}
 
@@ -722,7 +810,11 @@ The following items must be resolved in the implementation specification:
   \item challenge standing, duration, evidence, privacy safeguards, remedies, and operator bonds;
   \item the treatment of rounding dust, abandoned entitlements, and long-unclaimed balances;
   \item stablecoin exposure limits, circuit breakers, deployment chain, and confirmation depth; and
-  \item the legal definition and enforceability of each license and exclusivity mode.
+  \item the legal definition and enforceability of each license and exclusivity mode;
+  \item who adjudicates that delivered work meets a sponsored specification, on what evidence, and within what window;
+  \item sponsorship refund parameters, including partial-delivery pro-rating and the deadline after which any party may trigger an unconditional return;
+  \item the publication policy for the per-epoch acceptance records from which contribution points are derived, and its interaction with the contributor-privacy trade-off; and
+  \item the contributor-facing disclosure standard for points, including how balances attributable to unsold titles are presented.
 \end{enumerate}
 
 These are specification dependencies, not invisible implementation details. None should be represented as finalized before governance, legal, and engineering review agree on a testable rule.
@@ -802,6 +894,20 @@ struct Epoch {
     uint256 acceptedCount;
     bool finalized;
 }
+
+enum SponsorshipState { Committed, Settled, Refunded }
+
+struct Sponsorship {
+    address sponsor;
+    bytes32 campaignId;
+    bytes32 specHash;
+    address paymentToken;
+    uint256 amount;
+    uint64 acceptanceDeadline;
+    uint256 targetAcceptedCount;
+    uint256 datasetId;
+    SponsorshipState state;
+}
 \end{lstlisting}
 
 \section{Illustrative Contract Interfaces}
@@ -856,6 +962,25 @@ function rotatePayout(
     uint256 nonce,
     bytes calldata authorization
 ) external;
+
+function commitSponsorship(
+    bytes32 campaignId,
+    uint256[] calldata epochIds,
+    bytes32 specHash,
+    address paymentToken,
+    uint256 amount,
+    uint256 targetAcceptedCount,
+    uint64 acceptanceDeadline
+) external returns (uint256 sponsorshipId);
+
+function settleSponsorship(
+    uint256 sponsorshipId,
+    uint256 datasetId
+) external returns (uint256 entitlementId);
+
+function refundSponsorship(
+    uint256 sponsorshipId
+) external returns (uint256 amount);
 \end{lstlisting}
 
 \Needspace{0.34\textheight}
@@ -935,6 +1060,30 @@ event RevenueClaimed(
     address indexed payout,
     uint256 amount
 );
+
+event SponsorshipCommitted(
+    uint256 indexed sponsorshipId,
+    address indexed sponsor,
+    bytes32 indexed campaignId,
+    bytes32 specHash,
+    address paymentToken,
+    uint256 amount,
+    uint64 acceptanceDeadline
+);
+
+event SponsorshipSettled(
+    uint256 indexed sponsorshipId,
+    uint256 indexed datasetId,
+    uint256 grossAmount,
+    uint256 entitlementId
+);
+
+event SponsorshipRefunded(
+    uint256 indexed sponsorshipId,
+    address indexed sponsor,
+    uint256 amount,
+    bytes32 reasonCode
+);
 \end{lstlisting}
 
 \section{Settlement Invariants}
@@ -960,6 +1109,7 @@ After a title is \code{ExclusivelySold}, no new entitlement may be minted or sal
   \item[Batch Pipeline] Off-chain system that verifies participation, scores work, packages data, and produces protocol commitments.
   \item[Commitment] Hash binding a participant or operator to data not published directly on-chain.
   \item[Content root] Commitment to the canonical logical plaintext object set described by the manifest.
+  \item[Contribution points] Published per-epoch record of accepted work; the pre-image of a Merkle weight, carrying no entitlement and no conversion rate.
   \item[Data Title] Canonical on-chain identity and rights record for an off-chain dataset.
   \item[Entitlement] On-chain evidence that an account may request access under a referenced license.
   \item[Epoch] Time-bounded crowdsourcing round with explicit commit, reveal, and finalization rules.
@@ -967,6 +1117,7 @@ After a title is \code{ExclusivelySold}, no new entitlement may be minted or sal
   \item[Lineage-scoped exclusivity] Forward exclusivity that also blocks protocol activation of registered descendants or a duplicate content root, subject to declared lineage and external legal terms.
   \item[Merkle weight] Contributor allocation weight committed in a Merkle leaf and verified at claim time.
   \item[Manifest hash] Commitment to the canonical versioned document binding content, artifact, schema, storage, encryption, and policy metadata.
+  \item[Sponsored epoch] Collection round whose settlement funds are escrowed by a buyer against a committed specification before the work is performed.
 \end{description}
 
 \FloatBarrier
